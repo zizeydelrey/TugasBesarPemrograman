@@ -68,6 +68,7 @@ int binarySearchKode(const Buku arr[], int kiri,
 // ---------- Modul Anggota & Transaksi (Mahasiswa B) ----------
 void inisialisasi(DaftarAnggota& d, int kapasitasAwal);   // (tambahan)
 void bebaskan(DaftarAnggota& d);                          // (tambahan)
+bool idAnggotaValid(const string& id);                    // (tambahan)
 bool tambahAnggota(DaftarAnggota& d, const Anggota& a);   // (tambahan)
 bool ubahAnggota(DaftarAnggota& d, const string& id,
                  const Anggota& baru);                    // (tambahan)
@@ -76,7 +77,8 @@ Anggota* cariAnggota(DaftarAnggota& d, const string& id); // (tambahan)
 
 void inisialisasi(DaftarTransaksi& t, int kapasitasAwal); // (tambahan)
 void bebaskan(DaftarTransaksi& t);                        // (tambahan)
-bool tambahTransaksi(DaftarTransaksi& t, const Transaksi& tr); // (tambahan)
+bool tambahTransaksi(DaftarTransaksi& t,
+                     const Transaksi& tr);                // (tambahan)
 
 bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b,
                 DaftarAnggota& a, const string& idAg,
@@ -84,6 +86,7 @@ bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b,
 bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b,
                     DaftarAnggota& a, int nomor,
                     const Tanggal& tgl);
+bool tanggalValid(const Tanggal& t);                      // (tambahan)
 int selisihHari(const Tanggal& awal, const Tanggal& akhir);
 int totalDendaRekursif(const Transaksi arr[], int n);
 void riwayatAnggota(const Transaksi arr[], int n,
