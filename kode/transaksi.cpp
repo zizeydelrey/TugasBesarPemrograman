@@ -122,3 +122,70 @@ bool bukuSedangDipinjam(const DaftarTransaksi& t, const string& kode) {
     }
     return false;
 }
+
+// ---------- Peminjaman dan pengembalian (F3, F4) ----------
+
+// Mengembalikan denda; hariTelat adalah parameter keluaran
+int hitungDenda(const Tanggal& pinjam, const Tanggal& kembali, int& hariTelat) {
+    int lama = selisihHari(pinjam, kembali);
+    hariTelat = (lama > LAMA_PINJAM) ? lama - LAMA_PINJAM : 0;
+    return hariTelat * DENDA_HARIAN;
+}
+
+bool pinjamBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
+                const string& idAg, const string& kodeBk, const Tanggal& tgl) {
+    if (!tanggalValid(tgl)) return false;
+
+    Anggota* ag = cariAnggota(a, idAg);                  // 1. anggota ada?
+    if (ag == nullptr) return false;
+    Buku* bk = cariKode(b, kodeBk);                      // 2. buku ada?
+    if (bk == nullptr) return false;
+    if (bk->stok <= 0) return false;                     // 3. stok masih ada?
+    if (ag->sedangPinjam >= MAKS_PINJAM) return false;   // 4. belum 3 buku?
+
+    Transaksi tr;
+    tr.nomor = t.n + 1;
+    tr.idAnggota = idAg;
+    tr.kodeBuku = kodeBk;
+    tr.tglPinjam = tgl;
+    tr.tglKembali = {0, 0, 0};
+    tr.selesai = false;
+    tr.denda = 0;
+    if (!tambahTransaksi(t, tr)) return false;
+
+    // Tiga hal sekaligus, lewat pointer
+    bk->stok--;
+    bk->totalDipinjam++;
+    ag->sedangPinjam++;
+    return true;
+}
+
+bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
+                    int nomor, const Tanggal& tgl) {
+    if (!tanggalValid(tgl)) return false;
+
+    // Cari transaksi berdasarkan nomor
+    Transaksi* tr = nullptr;
+    for (int i = 0; i < t.n; ++i) {
+        if (t.data[i].nomor == nomor) {
+            tr = &t.data[i];
+            break;
+        }
+    }
+    if (tr == nullptr || tr->selesai) return false;         // tidak ada / sudah kembali
+    if (selisihHari(tr->tglPinjam, tgl) < 0) return false;  // kembali sebelum pinjam
+
+    // Hitung denda, lalu tutup transaksi
+    int hariTelat = 0;
+    tr->denda = hitungDenda(tr->tglPinjam, tgl, hariTelat);
+    tr->tglKembali = tgl;
+    tr->selesai = true;
+
+    // Kembalikan stok buku dan kurangi pinjaman anggota
+    Buku* bk = cariKode(b, tr->kodeBuku);
+    if (bk != nullptr) bk->stok++;
+    Anggota* ag = cariAnggota(a, tr->idAnggota);
+    if (ag != nullptr && ag->sedangPinjam > 0) ag->sedangPinjam--;
+    return true;
+}
+

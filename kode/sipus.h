@@ -88,6 +88,8 @@ bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b,
                     const Tanggal& tgl);
 bool tanggalValid(const Tanggal& t);                      // (tambahan)
 int selisihHari(const Tanggal& awal, const Tanggal& akhir);
+int hitungDenda(const Tanggal& pinjam, const Tanggal& kembali,
+                int& hariTelat);                          // (tambahan)
 int totalDendaRekursif(const Transaksi arr[], int n);
 void riwayatAnggota(const Transaksi arr[], int n,
                     const string& idAg);                  // (tambahan, rekursif)
