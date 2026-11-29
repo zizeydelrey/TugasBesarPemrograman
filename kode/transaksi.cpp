@@ -189,3 +189,95 @@ bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
     return true;
 }
 
+// ---------- Laporan (F7) ----------
+
+// Mengisi rekap[kategori][bulan-1] dengan jumlah peminjaman
+void isiRekap(const DaftarTransaksi& t, const DaftarBuku& b,
+              int rekap[][JML_BULAN]) {
+    // 1. Kosongkan tabel dulu
+    for (int i = 0; i < JML_KATEGORI; ++i) {
+        for (int j = 0; j < JML_BULAN; ++j) {
+            rekap[i][j] = 0;
+        }
+    }
+
+    // 2. Tiap transaksi menambah 1 di sel (kategori buku, bulan pinjam)
+    for (int i = 0; i < t.n; ++i) {
+        int bln = t.data[i].tglPinjam.bulan;
+        if (bln < 1 || bln > JML_BULAN) continue;
+
+        for (int k = 0; k < b.n; ++k) {                  // cari buku manual
+            if (b.data[k].kode == t.data[i].kodeBuku) {
+                int kat = b.data[k].kategori;
+                if (kat >= 0 && kat < JML_KATEGORI) {
+                    rekap[kat][bln - 1]++;
+                }
+                break;
+            }
+        }
+    }
+}
+
+// Menampilkan tabel rekap lengkap dengan total baris dan total kolom
+void tampilRekap(const int rekap[][JML_BULAN], const string namaKategori[]) {
+    const string bulan[JML_BULAN] = {"Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+                                     "Jul", "Agu", "Sep", "Okt", "Nov", "Des"};
+    int totalKolom[JML_BULAN] = {0};
+    int totalSemua = 0;
+    const int lebarGaris = 14 + 4 * JML_BULAN + 7;
+
+    cout << "\nREKAP PEMINJAMAN\n";
+    cout << left << setw(14) << "Kategori";
+    for (int j = 0; j < JML_BULAN; ++j) {
+        cout << right << setw(4) << bulan[j];
+    }
+    cout << right << setw(7) << "Total" << endl;
+    cout << string(lebarGaris, '-') << endl;
+
+    // Perulangan bersarang: baris = kategori, kolom = bulan
+    for (int i = 0; i < JML_KATEGORI; ++i) {
+        int totalBaris = 0;
+        cout << left << setw(14) << namaKategori[i];
+        for (int j = 0; j < JML_BULAN; ++j) {
+            cout << right << setw(4) << rekap[i][j];
+            totalBaris += rekap[i][j];
+            totalKolom[j] += rekap[i][j];
+        }
+        cout << right << setw(7) << totalBaris << endl;
+        totalSemua += totalBaris;
+    }
+
+    cout << string(lebarGaris, '-') << endl;
+    cout << left << setw(14) << "Total";
+    for (int j = 0; j < JML_BULAN; ++j) {
+        cout << right << setw(4) << totalKolom[j];
+    }
+    cout << right << setw(7) << totalSemua << endl;
+
+    int top = kategoriTerpopuler(rekap);
+    if (top >= 0) {
+        cout << ">> Kategori terpopuler: " << namaKategori[top] << endl;
+    } else {
+        cout << ">> Belum ada data peminjaman." << endl;
+    }
+}
+
+// Mengembalikan nomor kategori dengan total peminjaman terbesar.
+// Mengembalikan -1 jika belum ada peminjaman sama sekali.
+int kategoriTerpopuler(const int rekap[][JML_BULAN]) {
+    int terbaik = -1;
+    int totalTerbaik = 0;
+
+    for (int i = 0; i < JML_KATEGORI; ++i) {
+        int total = 0;
+        for (int j = 0; j < JML_BULAN; ++j) {
+            total += rekap[i][j];
+        }
+        if (total > totalTerbaik) {
+            totalTerbaik = total;
+            terbaik = i;
+        }
+    }
+    return terbaik;
+}
+
