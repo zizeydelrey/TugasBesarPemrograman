@@ -4,7 +4,7 @@
 #include "sipus.h"
 using namespace std;
 
-// Mengisi rekap peminjaman berdasarkan kategori dan bulan
+// Mengisi rekap berdasarkan kategori dan bulan
 void isiRekap(const DaftarTransaksi& t,
               const DaftarBuku& b,
               int rekap[][JML_BULAN]) {
@@ -16,11 +16,9 @@ void isiRekap(const DaftarTransaksi& t,
     }
 
     for (int i = 0; i < t.n; i++) {
-
         int bulan = t.data[i].tglPinjam.bulan - 1;
 
         for (int j = 0; j < b.n; j++) {
-
             if (t.data[i].kodeBuku == b.data[j].kode) {
 
                 int kategori = b.data[j].kategori;
@@ -44,11 +42,14 @@ void tampilRekap(
     const int rekap[][JML_BULAN],
     const string namaKategori[]) {
 
-    string bulan[JML_BULAN] = {
+    const string bulan[JML_BULAN] = {
         "Jan", "Feb", "Mar", "Apr",
         "Mei", "Jun", "Jul", "Agu",
         "Sep", "Okt", "Nov", "Des"
     };
+
+    int totalKolom[JML_BULAN] = {};
+    int totalSemua = 0;
 
     cout << "\n===== REKAP PEMINJAMAN BULANAN =====\n";
 
@@ -59,27 +60,43 @@ void tampilRekap(
     }
 
     cout << setw(7) << "Total" << endl;
-
     cout << string(83, '-') << endl;
 
     for (int i = 0; i < JML_KATEGORI; i++) {
 
-        int total = 0;
+        int totalBaris = 0;
 
         cout << setw(16) << namaKategori[i];
 
         for (int j = 0; j < JML_BULAN; j++) {
+
             cout << setw(5) << rekap[i][j];
-            total += rekap[i][j];
+
+            totalBaris += rekap[i][j];
+            totalKolom[j] += rekap[i][j];
         }
 
-        cout << setw(7) << total << endl;
+        cout << setw(7) << totalBaris << endl;
+
+        totalSemua += totalBaris;
     }
+
+    cout << string(83, '-') << endl;
+
+    // Total setiap bulan
+    cout << setw(16) << "Total";
+
+    for (int j = 0; j < JML_BULAN; j++) {
+        cout << setw(5) << totalKolom[j];
+    }
+
+    // Total keseluruhan
+    cout << setw(7) << totalSemua << endl;
 
     cout << string(83, '-') << endl;
 }
 
-// Menentukan kategori yang paling banyak dipinjam
+// Menentukan kategori terpopuler
 int kategoriTerpopuler(
     const int rekap[][JML_BULAN]) {
 
